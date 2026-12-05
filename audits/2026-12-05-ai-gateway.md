@@ -71,3 +71,16 @@ Top 3 files to open: `crates/gateway-usage/src/collectors/antigravity.rs`, `docs
 - `omp/google-antigravity/*` aliases name a provider that omp removed in 19.3.0 (see `2026-12-05-oh-my-pi.md`).
   - On the installed omp 19.4.4 those aliases resolve to nothing.
   - omp's replacement `antigravity-cli` provider (Non-compliant) would be reachable through the allowlist-free `omp` upstream if signed in.
+
+## Remediation (2026-12-05)
+Fixed in [ai-gateway#1440](https://github.com/Algodyne-Corporation/ai-gateway/pull/1440) (`ae3efe82`), closing #1438 and #1439, and deployed on Legion. `/version` reports `source_revision` `ae3efe82`, and the previous binary is kept in `~/.ai-gateway/install-backups/`.
+- **Usage collector:** runs `agy usage --json` and parses its report. The token readers, `daily-cloudcode-pa` `v1internal` calls, spoofed user agent and language-server/CSRF probing are deleted.
+- **One matcher:** a single function, `gateway_types::is_antigravity`, decides what counts as an Antigravity model.
+  - Upstream listing drops Antigravity rows and aliases. Chat, responses, messages, images, inference and mesh requests get 403 `antigravity_terms_forbidden` before any upstream is contacted.
+  - Config validation refuses enabled profiles whose model, command or args name Antigravity. The `agy` meter worker is exempt, and disabled profiles are never rejected.
+- **Configs and docs:** example configs, `install-legion-hermes.sh`, ADR 0027/0028 and the docs no longer alias or grant Antigravity models.
+- **Live checks after deploy** (none invoked `agy`):
+  - The live config passes `config check` with the new binary.
+  - `list_models` lists 1059 models, 0 of them Antigravity.
+  - `POST /v1/chat/completions` with `omp/google-antigravity/gemini-4-argon` returns 403 `antigravity_terms_forbidden`.
+  - The Antigravity usage profile stays disabled in the live config, which the fix did not change.
