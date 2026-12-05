@@ -85,7 +85,7 @@ The Terms prohibit pooling "across multiple users". The staff guidance is read a
    - Run Antigravity as a subprocess and talk to it only through documented ACP or CLI interfaces.
 5. **Quota**
    - Read usage with `agy usage`, or `agy -p "/usage"`.
-   - Both return a text report: tab-separated rows, and under `--output-format json` the report is in the `response` string.
+   - Both return a text report of tab-separated rows. Under `--output-format json` (`agy usage --json`), the report is in the `response` string of the JSON envelope.
    - `/usage` cannot be sent inside a `--input-format stream-json` session; run it as its own invocation.
 6. **Accounts**
    - One user's own entitlements per integration.
