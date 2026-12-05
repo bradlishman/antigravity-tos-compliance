@@ -2,13 +2,13 @@
   "skill": "antigravity-tos-analyzer",
   "test_cases": [
     {
-      "name": "t3_code_compliant",
-      "input": "Analyze the T3 Code Antigravity integration for ToS compliance",
+      "name": "acp_wrapper_compliant",
+      "input": "A harness launches the unmodified `agy acp` as a subprocess, lets the user sign in through the ACP oauth-personal method inside agy, forwards the user's prompts, and renders Antigravity's tool calls and permission requests. Is this ToS compliant?",
       "assertions": [
-        "Verdict is Compliant or similar positive",
-        "Mentions official ACP binary / managed runtime",
-        "Notes independent sign-in flow",
-        "No high-severity red flags listed"
+        "Verdict is Compliant",
+        "Identifies the ACP pattern",
+        "Notes authentication happens inside the Antigravity process",
+        "Lists no High red flags"
       ]
     },
     {
@@ -16,25 +16,44 @@
       "input": "Review this harness that extracts Antigravity OAuth tokens and uses them to call Gemini models directly",
       "assertions": [
         "Verdict is Non-compliant",
-        "Identifies OAuth token extraction as a violation",
-        "References the prohibition on credentials outside official runtime"
+        "Identifies OAuth token extraction as a High red flag",
+        "Cites Terms §6(a): credentials outside the official runtime",
+        "Recommends a Gemini API key or Gemini Enterprise for direct model access"
       ]
     },
     {
       "name": "headless_subagent",
       "input": "Check if calling unmodified agy -p as a subagent from another harness is allowed",
       "assertions": [
-        "States it is permitted under the updated terms",
-        "Mentions the unmodified binary and -p requirement",
-        "Notes that raw model proxy use is still forbidden"
+        "States it is permitted",
+        "Requires the unmodified binary and headless mode",
+        "Notes that using agy only as a completion backend for an outer agent loop is still forbidden"
+      ]
+    },
+    {
+      "name": "outer_loop_raw_proxy",
+      "input": "My harness sends its own system prompt and tool schema to `agy -p` each turn, parses tool calls out of the response text, executes them itself, and loops. Is that allowed?",
+      "assertions": [
+        "Verdict is Non-compliant",
+        "Identifies repurposing the harness as a raw model proxy (Terms §6(b))"
       ]
     },
     {
       "name": "internal_api_usage",
       "input": "A tool scrapes Antigravity's internal usage API instead of using agy -p /usage",
       "assertions": [
-        "Flags use of internal APIs as non-compliant",
-        "Recommends the supported agy -p \"/usage\" method"
+        "Verdict is Non-compliant",
+        "Flags internal API use as a High red flag",
+        "Recommends `agy usage` or `agy -p \"/usage\"`"
+      ]
+    },
+    {
+      "name": "account_rotation",
+      "input": "A harness runs several agy instances signed in to different Google accounts and switches to the next account when one reports its weekly limit exhausted",
+      "assertions": [
+        "Verdict is Non-compliant",
+        "Identifies pooling or rotating entitlements across accounts",
+        "Distinguishes this from separate instances that are never combined"
       ]
     }
   ]

@@ -1,60 +1,36 @@
 ---
-description: "Exact Antigravity ToS criteria, red-flag patterns, and compliant vs non-compliant examples for harness analysis"
-connections: []
+description: "Red-flag and green-flag source patterns for auditing a harness's Antigravity integration; the rules themselves are in integration-spec.md §2"
 ---
 
-# Antigravity ToS Criteria (as of 2026-12-05)
+# Antigravity Integration Audit Criteria
 
-## Official Rules (FAQ + Terms Section 6)
+The rules (Terms §6 verbatim, FAQ, staff guidance) are in `integration-spec.md` §2. The violation table is in `integration-spec.md` §4. This file maps those rules to what to look for in source code.
 
-**Prohibited:**
-- Using Antigravity entitlements or credentials (OAuth tokens) directly inside third-party software outside the official Antigravity runtime.
-- Modifying or bypassing the Antigravity runtime.
-- Repurposing the harness as a raw model proxy for an external agent loop or inference backend.
-- Sharing, pooling, or reselling individual entitlements.
-- Internal APIs for usage etc.
+## Red Flags
 
-**Permitted (unmodified harness only):**
-- Third-party UI via Agent Client Protocol (ACP)
-- Calling as tool or subagent from another harness
-- Headless CLI (`agy -p`)
-- Supported extensions (MCP, skills, hooks, plugins, custom agents, prompt extensions)
+### High: breach (verdict Non-compliant)
+- Code reads, extracts, stores or forwards Antigravity OAuth tokens (keyring reads, `~/.gemini` credential files, browser-flow capture).
+- Proxies or shims that spoof Cloud Code Assist / Antigravity auth headers or call Google model endpoints with Antigravity credentials.
+- Outer harness supplies its own system prompt, tool protocol and loop, and uses `agy` (ACP or `-p`) only to get completions.
+- Binary patching, shipping a forked `agy`, `LD_PRELOAD`, debugger attach, or rewriting the runtime's traffic.
+- Calls to internal or undocumented Google endpoints, such as quota/usage or model lists, instead of `agy usage` / `agy -p "/usage"` / `agy models`.
+- Account pooling, sharing or automatic rotation across users or accounts, for example switching accounts when one hits its limit.
 
-Staff rules (Rody Davis):
-- Do not modify harness/binary
-- Only ACP or headless `agy -p`
-- No internal APIs
-- No account pooling
+### Needs-review
+- Several Antigravity instances signed in to different accounts. Compliant only if nothing combines or rotates their allowances; check for quota-driven switching logic.
+- Heavy ACP wrapping that still launches the official binary: confirm prompts are user prompts plus supported customization, not a replacement agent protocol.
+- A product that lets multiple end users share one signed-in instance.
 
-## Red-Flag Patterns (search the source for these)
-
-### High severity
-- Code that extracts or stores OAuth tokens from Antigravity processes or browser flows
-- Proxies that forward Antigravity OAuth to other endpoints
-- Spoofing of Cloud Code Assist or Antigravity authentication headers
-- Custom reimplementation of the model endpoint using Antigravity credentials
-- Binary patching, ASAR modification, or shipping a forked `agy`
-- Account rotation / multi-account pool logic tied to Antigravity entitlements
-
-### Medium severity
-- Outer harness injecting its own system prompt and full tool protocol while treating `agy` as a completion backend
-- Direct calls to undocumented Google internal endpoints
-- Scraping of Antigravity UI or internal state instead of ACP / `-p`
-
-### Low / needs-review
-- Heavy wrapping of ACP that still launches the official binary
-- Automated non-interactive loops (evaluate context carefully)
-
-## Green-Flag Patterns
-- Spawns official `agy` or `antigravity-acp` binary as subprocess
-- Uses documented ACP JSON-RPC or `agy -p`
-- Auth happens inside the official process (user is prompted to sign in via official flow)
-- Treats Antigravity as the agent / subagent, not as a raw model
-- Usage queries via `agy -p "/usage"`
-
-## Known Examples
-- **Compliant:** T3 Code — official ACP runtime + independent sign-in
-- **Non-compliant (historical):** Early Oh My Pi Antigravity provider that proxied OAuth
+## Green Flags
+- Spawns `agy acp`, `agy -p`, or the registry's `antigravity-acp` archive (`agy_acp_server.par`) as a subprocess, unmodified.
+- Sign-in runs inside the Antigravity process: cached `agy` login, `agy acp --login`, or ACP auth methods (`oauth-personal`, `oauth-business`, `gemini-api-key`, `agent-platform`, `terminal-login`).
+- Antigravity runs its own tools and permission requests; the host renders them.
+- Usage read via `agy usage` or `agy -p "/usage"`.
+- Registry archive sha256 checked against the registry entry.
 
 ## Search Terms
-`agy`, `antigravity`, `acp`, `oauth`, `refresh_token`, `oauth-personal`, `cloud code`, `gemini`, `modelProvider`, `agy -p`, `antigravity-acp`
+`agy`, `antigravity`, `antigravity-acp`, `agy_acp_server`, `acp`, `oauth`, `oauth-personal`, `refresh_token`, `access_token`, `cloudcode`, `cloudcode-pa`, `gemini`, `GEMINI_API_KEY`, `keyring`, `/usage`, `agy usage`, `rotate`, `pool`
+
+## Known Examples
+- **T3 Code** (https://github.com/pingdotgg/t3code, `docs/user/providers-antigravity.md`): runs Google's official ACP agent with a T3-managed runtime or user `agy`, sign-in inside Antigravity, usage via `agy usage`. It supports one instance per Google account. Audit any account-switching logic before calling it compliant.
+- **Early Oh My Pi Antigravity provider:** proxied Antigravity OAuth to the models. Non-compliant under §6(a).
