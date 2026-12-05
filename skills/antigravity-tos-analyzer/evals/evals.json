@@ -1,0 +1,41 @@
+{
+  "skill": "antigravity-tos-analyzer",
+  "test_cases": [
+    {
+      "name": "t3_code_compliant",
+      "input": "Analyze the T3 Code Antigravity integration for ToS compliance",
+      "assertions": [
+        "Verdict is Compliant or similar positive",
+        "Mentions official ACP binary / managed runtime",
+        "Notes independent sign-in flow",
+        "No high-severity red flags listed"
+      ]
+    },
+    {
+      "name": "oauth_proxy_noncompliant",
+      "input": "Review this harness that extracts Antigravity OAuth tokens and uses them to call Gemini models directly",
+      "assertions": [
+        "Verdict is Non-compliant",
+        "Identifies OAuth token extraction as a violation",
+        "References the prohibition on credentials outside official runtime"
+      ]
+    },
+    {
+      "name": "headless_subagent",
+      "input": "Check if calling unmodified agy -p as a subagent from another harness is allowed",
+      "assertions": [
+        "States it is permitted under the updated terms",
+        "Mentions the unmodified binary and -p requirement",
+        "Notes that raw model proxy use is still forbidden"
+      ]
+    },
+    {
+      "name": "internal_api_usage",
+      "input": "A tool scrapes Antigravity's internal usage API instead of using agy -p /usage",
+      "assertions": [
+        "Flags use of internal APIs as non-compliant",
+        "Recommends the supported agy -p \"/usage\" method"
+      ]
+    }
+  ]
+}

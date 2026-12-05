@@ -1,0 +1,29 @@
+{
+  "skill": "antigravity-tos-analyzer",
+  "test_cases": [
+    {
+      "input": "Is the Antigravity integration in this open-source harness ToS compliant?",
+      "should_trigger": true
+    },
+    {
+      "input": "Analyze the source of OpenCode's Antigravity provider for Google ToS breaches",
+      "should_trigger": true
+    },
+    {
+      "input": "Check if this code that wraps agy is legal under Antigravity terms",
+      "should_trigger": true
+    },
+    {
+      "input": "How do I add agy support to my harness without violating Google's terms?",
+      "should_trigger": true
+    },
+    {
+      "input": "Write a Python script to sort a list",
+      "should_trigger": false
+    },
+    {
+      "input": "What is the weather in Seoul?",
+      "should_trigger": false
+    }
+  ]
+}
