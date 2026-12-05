@@ -102,3 +102,10 @@ Top 3 files to open: `src/llm-proxy/laneFailover.ts`, `src/services/antigravity/
 ## Integrator verification (2026-12-05)
 - `agy` 1.5.24 `--help` lists every flag the runner emits: `--mode`, `--sandbox`, `--print-timeout`, `--effort`, `--model`, `--output-format`, `-p`/`--print`, and `--resume` (alias for `--conversation`). It also lists the `models` subcommand.
 - Live gateway catalog (`list_models`, 2026-12-05): no `antigravity` or `agy` route is published, so the gateway-reach path is latent.
+
+## Remediation (2026-12-05)
+Fixed in [algodroid#362](https://github.com/Algodyne-Corporation/algodroid/pull/362) (`5bad4d4d`), closing #361, and deployed to `~/.local/share/algodroid`. The post-deploy check reported a healthy daemon with 69 models.
+- `isLaneModelId` rejects any id containing `antigravity`, in any letter case, so the lane ladder and rotation never use an Antigravity lane.
+- `tools/gateway-models/catalog.ts` `antigravityRefusal` keeps Antigravity routes out of the model list under every admission path, including `ALGODROID_ALL_MODELS=1`, includes, recent runs and aliases.
+- `antigravity/*` is removed from the lane docs, the tests and the telemetry provider label.
+- `/agy` and `antigravity_run` are unchanged.
