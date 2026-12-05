@@ -45,3 +45,11 @@ The rules (Terms §6 verbatim, FAQ, staff guidance) are in `integration-spec.md`
     - spoofs `SSH_TTY`
     - injects OMP's system prompt and tools so agy only completes (`host.ts`)
     - maps agy quota errors to 429 for credential rotation
+- **OpenCode** (`anomalyco/opencode@v1.19.6`, audited 2026-12-05).
+  - Core: no Antigravity integration. It is an ACP server only, and Google access uses API keys or Vertex ADC.
+  - Its `ecosystem.mdx` lists three plugins, all **Non-compliant**: `NoeFabris/opencode-antigravity-auth`, `shekohex/opencode-google-antigravity-auth` and `jenslys/opencode-gemini-auth`.
+  - What the plugins do:
+    - embed Antigravity / Gemini CLI OAuth clients
+    - call `v1internal:streamGenerateContent` on `daily-cloudcode-pa` with spoofed user agents
+    - read `retrieveUserQuota` / `fetchAvailableModels`
+    - rotate across accounts

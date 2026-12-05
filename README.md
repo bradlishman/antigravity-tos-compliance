@@ -17,6 +17,7 @@ Source-only reviews. The harnesses were not run.
 |---|---|---|---|
 | [T3 Code](audits/2026-12-05-t3code.md) | `pingdotgg/t3code@0398b711` | Needs-review | Runs the unmodified `agy acp` with sign-in inside agy. Risks: the usage probe copies agy's OAuth token file; `SSH_CONNECTION` is spoofed; a quota-driven fallback can move new threads to another Antigravity account. |
 | [Oh My Pi](audits/2026-12-05-oh-my-pi.md) | `can1357/oh-my-pi@v19.4.4` | Non-compliant | The old Cloud Code Assist proxy is removed. The current `antigravity-cli` provider exports and refreshes agy's OAuth tokens, spoofs `SSH_TTY`, injects OMP's system prompt and tools so agy only completes, and rotates credentials on quota errors. |
+| [OpenCode](audits/2026-12-05-opencode.md) | `anomalyco/opencode@v1.19.6` + 3 plugins | Core: compliant by absence. Plugins: non-compliant | Core has no `agy` or Antigravity OAuth path. OpenCode only serves ACP; Google access uses API keys or Vertex. Its ecosystem docs list `opencode-antigravity-auth`, `opencode-google-antigravity-auth` and `opencode-gemini-auth`. Those plugins embed Antigravity or Gemini CLI OAuth clients, send OpenCode's loop to `daily-cloudcode-pa` with spoofed user agents, read internal quota APIs, and rotate accounts. |
 
 ## Usage
 
