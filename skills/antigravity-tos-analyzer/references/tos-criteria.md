@@ -32,5 +32,16 @@ The rules (Terms §6 verbatim, FAQ, staff guidance) are in `integration-spec.md`
 `agy`, `antigravity`, `antigravity-acp`, `agy_acp_server`, `acp`, `oauth`, `oauth-personal`, `refresh_token`, `access_token`, `cloudcode`, `cloudcode-pa`, `gemini`, `GEMINI_API_KEY`, `keyring`, `/usage`, `agy usage`, `rotate`, `pool`
 
 ## Known Examples
-- **T3 Code** (https://github.com/pingdotgg/t3code, `docs/user/providers-antigravity.md`): runs Google's official ACP agent with a T3-managed runtime or user `agy`, sign-in inside Antigravity, usage via `agy usage`. It supports one instance per Google account. Audit any account-switching logic before calling it compliant.
-- **Early Oh My Pi Antigravity provider:** proxied Antigravity OAuth to the models. Non-compliant under §6(a).
+- **T3 Code** (`pingdotgg/t3code@0398b711`, audited 2026-12-05): **Needs-review**.
+  - Compliant core: unmodified `agy acp`, sign-in inside agy, sha512-checked managed runtime, `agy usage --json`.
+  - Risks:
+    - `antigravityUsageLimits.ts` copies agy's OAuth token file into a private profile for the usage probe.
+    - `antigravityAuthSupport.ts` spoofs `SSH_CONNECTION` to force file credential storage.
+    - `usageLimits.ts` `resolveNewThreadModelSelection` can switch new threads to a user-configured fallback instance when quota is exhausted. If that fallback is another Antigravity account, it is a High red flag.
+- **Oh My Pi** (`can1357/oh-my-pi@v19.4.4`, audited 2026-12-05): **Non-compliant**.
+  - The early `google-antigravity` / `google-gemini-cli` Cloud Code Assist proxy was removed in 19.3.0.
+  - The current `antigravity-cli` provider runs `agy acp` but:
+    - exports and refreshes agy's OAuth tokens itself (`credentials.ts`, embedded client secret, `oauth2.googleapis.com/token`)
+    - spoofs `SSH_TTY`
+    - injects OMP's system prompt and tools so agy only completes (`host.ts`)
+    - maps agy quota errors to 429 for credential rotation
