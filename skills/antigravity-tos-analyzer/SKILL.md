@@ -16,7 +16,16 @@ Determine whether a harness's Google Antigravity (`agy` / ACP) integration compl
 
 ## Workflow
 
-1. **Re-check the sources.** Read https://antigravity.google/terms/ and the FAQ entry on third-party software. If they differ from `integration-spec.md` §2, the live text wins; say so in the report.
+1. **Check the current ToS before every audit or integration.** This step is mandatory; never audit against the snapshot alone.
+   - Fetch https://antigravity.google/terms/. Compare §6 word for word with the verbatim quote in `integration-spec.md` §2.1 (a programmatic string comparison, not a skim). Scan the preamble, §4 and §8 against §2.2.
+   - Fetch https://antigravity.google/docs/faq/ and compare the two third-party entries ("Can I use third-party software…" and "Can I use Antigravity CLI headless mode from another harness…") with §2.3.
+   - Search recent news, e.g. `Antigravity terms of service update`, limited to the past month. Look for changes or staff guidance not yet in §2.4.
+   - In the report, state the date checked and the result: **unchanged**, or **changed**, quoting the new text.
+   - If anything changed:
+     - the live text wins;
+     - judge the harness against it;
+     - update `integration-spec.md` §2 (new quote and "Sources read" date) and any affected rows in `tos-criteria.md`;
+     - flag every prior audit in `audits/` whose verdict the change could affect.
 2. **Obtain the source.** Clone or locate the harness repository. Find the integration with the search terms in `tos-criteria.md`.
 3. **Classify the pattern.** ACP subprocess, headless `agy`, extensions only, or none (`integration-spec.md` §3).
 4. **Check every row** of the checklist below. Quote evidence as `path` + symbol (and line where it helps).
@@ -47,6 +56,7 @@ Determine whether a harness's Google Antigravity (`agy` / ACP) integration compl
 **Date:** YYYY-MM-DD
 **Pattern:** ACP | Headless | Extensions only | None
 **Sources reviewed:** [repo@commit, files]
+**ToS checked:** YYYY-MM-DD, §6 and FAQ unchanged | changed (quote)
 
 ## Summary
 [2-3 sentences]
