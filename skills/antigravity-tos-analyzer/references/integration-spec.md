@@ -1,7 +1,7 @@
 # Technical Specification: Integrating Google Antigravity (`agy`) into a Third-Party Harness
 
 **Version:** 1.1
-**Sources read:** 2026-12-05 (Terms update announced 2026-12-01)
+**Sources read:** 2026-12-10 (Terms update announced 2026-12-01; §6 re-verified word for word 2026-12-10)
 **Audience:** AI agents implementing or auditing harness integrations
 
 ## 1. Purpose
@@ -23,6 +23,7 @@ How a third-party harness runs Google Antigravity (`agy`) with a user's Antigrav
 ### 2.3 FAQ (https://antigravity.google/docs/faq/)
 
 - Restates §6 under "Can I use third-party software (such as Claude Code, OpenClaw, or OpenCode) with my Antigravity account?" and adds: to connect a third-party agent **directly** to Gemini models, use a Gemini API key (Google AI Studio) or Gemini Enterprise Agent Platform, not Antigravity credentials.
+- As of 2026-12-10 the FAQ entry's title lists "Hermes, OpenClaw, OpenCode, or Claude Code" and opens with a new sentence: a Google AI Ultra plan can be used **independently of your Antigravity login** for Gemini inference in participating third-party apps (such as Hermes, OpenClaw, OpenCode) when signing in with Google; see the FAQ link "using Google AI Ultra plans in participating apps". That is a separate, Google-sanctioned route and does not make Antigravity credentials usable outside the Antigravity runtime. The rest of the entry restates §6 and ends: violations may suspend Antigravity access with an appeal path and have no impact on the broader Google account.
 - "Can I use Antigravity CLI headless mode from another harness or share accounts?": unmodified `agy -p`, including as a tool or subagent from another harness, is permitted; raw-model-proxy use and sharing, pooling or reselling entitlements are not.
 
 ### 2.4 Staff guidance (not part of the Terms)
@@ -37,6 +38,14 @@ Rody Davis (Google Antigravity), 2026-12-01, https://x.com/rodydavis/status/2127
 Follow-up, https://x.com/rodydavis/status/2127795079528214756: reading usage through internal APIs is not supported; use the CLI (`agy -p "/usage"`).
 
 The Terms prohibit pooling "across multiple users". The staff guidance is read as also covering one user combining several accounts' allowances. Treat that as a requirement.
+
+Google forum replies, https://discuss.ai.google.dev/t/section-6-b-clarification-technical-boundary-between-permitted-headless-agy-cli-hooks-mcp-and-prohibited-raw-model-proxy/210790 (2026-12-08) and https://discuss.ai.google.dev/t/open-source-local-harness-that-spawns-the-official-agy-binary-as-worker-processes-under-the-users-own-ai-pro-login-within-the-terms/207032 (2026-12-09):
+
+- Unmodified `agy` with `PreToolUse` hooks and local MCP servers is permitted.
+- Unmodified `agy -p` as a child process of a local single-user harness is permitted on Google AI Pro and Ultra, including several processes in parallel or unattended; they share the user's plan quota.
+- Never read, store or forward OAuth tokens; do not use `agy` as a raw model proxy or inference backend; do not pool or share accounts across users.
+- Google does not disclose its automated enforcement criteria, and false-positive 403 suspensions have been reported.
+- An open question on a pre-revision (2026-11-13) answer, whether `agy acp` as a model backend inside a third-party agent harness is permitted, was unanswered on 2026-12-09.
 
 ## 3. Compliant Integration Patterns
 
@@ -121,4 +130,4 @@ ACP: the client launches `agy acp` with the project directory as working directo
 - [ ] Antigravity runs its own agent loop; the host does not use it as a completion endpoint.
 - [ ] Third-party model use (Terms §8) and administrator terms (Terms preamble) are accounted for.
 
-**Disclaimer:** Derived from Google's published Terms, FAQ and docs and a staff statement, as read on 2026-12-05. Terms and enforcement can change; re-read the sources above before relying on this. Not legal advice.
+**Disclaimer:** Derived from Google's published Terms, FAQ and docs and staff statements, as read on 2026-12-10. Terms and enforcement can change; re-read the sources above before relying on this. Not legal advice.
